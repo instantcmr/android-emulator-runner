@@ -177,6 +177,14 @@ async function run() {
       console.log(`${script}`);
     });
 
+    // custom script to run before the emulator shuts down
+    const cleanupScriptInput = core.getInput('cleanup-script');
+    const cleanupScripts = !cleanupScriptInput ? undefined : parseScript(cleanupScriptInput);
+    console.log(`Cleanup Script:`);
+    cleanupScripts?.forEach(async (script: string) => {
+      console.log(`${script}`);
+    });
+
     // custom pre emulator launch script
     const preEmulatorLaunchScriptInput = core.getInput('pre-emulator-launch-script');
     const preEmulatorLaunchScripts = !preEmulatorLaunchScriptInput ? undefined : parseScript(preEmulatorLaunchScriptInput);
@@ -227,6 +235,23 @@ async function run() {
       }
     } catch (error) {
       core.setFailed(error instanceof Error ? error.message : (error as string));
+    }
+
+     // execute cleanup scripts
+     if (cleanupScripts !== undefined) {
+      console.log(`::group::Run cleanup scripts`);
+        // move to custom working directory if set
+      if (workingDirectory) {
+        process.chdir(workingDirectory);
+      }
+      for (const script of cleanupScripts) {
+        // use array form to avoid various quote escaping problems
+        // caused by exec(`sh -c "${script}"`)
+        await exec.exec('sh', ['-c', script], {
+          env: { ...process.env, EMULATOR_PORT: `${port}`, ANDROID_SERIAL: `emulator-${port}` },
+        });
+      }
+      console.log(`::endgroup::`);
     }
 
     // finally kill the emulator

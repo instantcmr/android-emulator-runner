@@ -71,6 +71,8 @@ inputs:
   script:
     description: 'custom script to run - e.g. `./gradlew connectedCheck`'
     required: true
+  cleanup-script:
+    description: 'custom script to run before the emulator shuts down. E.g. save logcat output to a file even if tests in the script block fail.'
   pre-emulator-launch-script:
     description: 'custom script to run after creating the AVD and before launching the emulator - e.g. `./adjust-emulator-configs.sh`'
 runs:
