@@ -175,11 +175,11 @@ async function run() {
       console.log(`${script}`);
     });
 
-    // custom script to run after the test
-    const postTestScriptInput = core.getInput('post-test-script');
-    const postTestScripts = !postTestScriptInput ? undefined : parseScript(postTestScriptInput);
-    console.log(`Post Test Scripts:`);
-    postTestScripts?.forEach(async (script: string) => {
+    // custom script to run before the emulator shuts down
+    const cleanupScriptInput = core.getInput('cleanup-script');
+    const cleanupScripts = !cleanupScriptInput ? undefined : parseScript(cleanupScriptInput);
+    console.log(`Cleanup Script:`);
+    cleanupScripts?.forEach(async (script: string) => {
       console.log(`${script}`);
     });
 
@@ -251,14 +251,14 @@ async function run() {
       core.setFailed(error instanceof Error ? error.message : (error as string));
     }
 
-     // execute post test scripts
-     if (postTestScripts !== undefined) {
-      console.log(`::group::Run post test scripts`);
+     // execute cleanup scripts
+     if (cleanupScripts !== undefined) {
+      console.log(`::group::Run cleanup scripts`);
         // move to custom working directory if set
       if (workingDirectory) {
         process.chdir(workingDirectory);
       }
-      for (const script of postTestScripts) {
+      for (const script of cleanupScripts) {
         // use array form to avoid various quote escaping problems
         // caused by exec(`sh -c "${script}"`)
         await exec.exec('sh', ['-c', script], {
